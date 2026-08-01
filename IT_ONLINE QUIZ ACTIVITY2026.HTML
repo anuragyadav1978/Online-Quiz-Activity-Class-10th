@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Montfort Quiz — Class X</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+    .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+    .card { background: white; border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); margin-top: 30px; }
+    .header { text-align: center; margin-bottom: 30px; }
+    .header h1 { font-family: 'Playfair Display', serif; color: #2d3748; font-size: 28px; margin-bottom: 5px; }
+    .header h2 { color: #4a5568; font-size: 18px; font-weight: 400; }
+    .header .badge { display: inline-block; background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 6px 20px; border-radius: 20px; font-size: 14px; margin-top: 10px; }
+    .input-group { margin-bottom: 20px; }
+    .input-group label { display: block; margin-bottom: 8px; color: #2d3748; font-weight: 500; font-size: 14px; }
+    .input-group input, .input-group select { width: 100%; padding: 14px 18px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 15px; transition: all 0.3s; font-family: 'Poppins', sans-serif; }
+    .input-group input:focus, .input-group select:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.1); }
+    .btn { padding: 14px 32px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; font-family: 'Poppins', sans-serif; }
+    .btn-primary { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(102,126,234,0.4); }
+    .btn-success { background: linear-gradient(135deg, #48bb78, #38a169); color: white; }
+    .btn-danger { background: linear-gradient(135deg, #f56565, #e53e3e); color: white; }
+    .btn-warning { background: linear-gradient(135deg, #ed8936, #dd6b20); color: white; }
+    .btn-secondary { background: #edf2f7; color: #4a5568; }
+    .btn-sm { padding: 8px 16px; font-size: 13px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    .timer-box { position: fixed; top: 20px; right: 20px; background: white; padding: 15px 25px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 100; font-weight: 600; font-size: 18px; color: #2d3748; border: 3px solid #667eea; }
+    .timer-box.warning { border-color: #ed8936; color: #ed8936; animation: pulse 1s infinite; }
+    .timer-box.danger { border-color: #f56565; color: #f56565; animation: pulse 0.5s infinite; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    .question-card { background: #f7fafc; border-radius: 15px; padding: 25px; margin-bottom: 20px; border-left: 5px solid #667eea; }
+    .question-card h3 { color: #2d3748; margin-bottom: 15px; font-size: 16px; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .option { display: flex; align-items: center; padding: 12px 16px; background: white; border-radius: 10px; border: 2px solid #e2e8f0; cursor: pointer; transition: all 0.2s; }
+    .option:hover { border-color: #667eea; background: #f0f4ff; }
+    .option input { margin-right: 12px; width: 18px; height: 18px; accent-color: #667eea; }
+    .option.selected { border-color: #667eea; background: #e6eeff; }
+    .progress-bar { width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; margin-bottom: 25px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 4px; transition: width 0.3s; }
+    .certificate { background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%); border: 8px double #d4af37; border-radius: 20px; padding: 50px; text-align: center; position: relative; }
+    .certificate::before { content: "🏆"; font-size: 60px; display: block; margin-bottom: 10px; }
+    .certificate h1 { font-family: 'Playfair Display', serif; color: #b8860b; font-size: 32px; margin-bottom: 10px; }
+    .certificate h2 { color: #8b6914; font-size: 20px; margin-bottom: 20px; }
+    .certificate .student-name { font-size: 28px; color: #2d3748; font-weight: 700; margin: 15px 0; }
+    .certificate .marks { font-size: 48px; color: #667eea; font-weight: 700; margin: 20px 0; }
+    .certificate .signatures { display: flex; justify-content: space-around; margin-top: 40px; flex-wrap: wrap; gap: 20px; }
+    .certificate .sig { text-align: center; }
+    .certificate .sig .line { border-top: 2px solid #8b6914; width: 150px; margin: 0 auto 8px; padding-top: 8px; font-weight: 600; color: #4a5568; }
+    .certificate .sig .role { font-size: 12px; color: #718096; }
+    .admin-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    .admin-table th, .admin-table td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    .admin-table th { background: #f7fafc; font-weight: 600; color: #2d3748; }
+    .admin-table tr:hover { background: #f7fafc; }
+    .hidden { display: none !important; }
+    .text-center { text-align: center; }
+    .mb-3 { margin-bottom: 20px; }
+    .mt-3 { margin-top: 20px; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+    .tab { padding: 10px 20px; cursor: pointer; border-radius: 8px 8px 0 0; font-weight: 500; color: #718096; }
+    .tab.active { color: #667eea; background: #f0f4ff; }
+    textarea { width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 14px; font-family: 'Poppins', sans-serif; resize: vertical; min-height: 80px; }
+    textarea:focus { outline: none; border-color: #667eea; }
+    .results-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+    .results-table th, .results-table td { padding: 10px; border: 1px solid #e2e8f0; text-align: center; }
+    .results-table th { background: #667eea; color: white; }
+    .results-table tr:nth-child(even) { background: #f7fafc; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN PAGE -->
+  <div id="page-login" class="container">
+    <div class="card">
+      <div class="header">
+        <center><img src="mfs.jpg" height="100" width="100"></center></img>
+	<h1>Montfort Sen. Sec. School </h1>
+        <h2>Rajiv Nagar, Mandla (MP) Pin-481661</h2>
+        <div class="badge">📝 Online Quiz Activity — Class X</div>
+      </div>
+      <div class="text-center mb-3">
+        <p style="color:#718096; margin-bottom:20px;">Please enter your credentials to start the quiz</p>
+      </div>
+      <div class="input-group">
+        <label>Student Name (User ID)</label>
+        <input type="text" id="login-name" placeholder="Enter your full name">
+      </div>
+      <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="Enter password">
+      </div>
+      <div class="input-group">
+        <label>Select Class</label>
+        <select id="login-class">
+          <option value="">-- Select Section --</option>
+          <option value="X-A">X-A</option>
+          <option value="X-B">X-B</option>
+          <option value="X-C">X-C</option>
+          <option value="X-D">X-D</option>
+        </select>
+      </div>
+      <div class="text-center">
+        <button class="btn btn-primary" onclick="handleLogin()" style="width:100%;">Start Quiz</button>
+      </div>
+      <div class="text-center mt-3">
+        <button class="btn btn-secondary btn-sm" onclick="showAdminLogin()">🔐 Admin Panel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN -->
+  <div id="page-admin-login" class="container hidden">
+    <div class="card" style="max-width:450px;">
+      <div class="header">
+        <h1>🔐 Admin Access</h1>
+        <h2>Enter admin password to continue</h2>
+      </div>
+      <div class="input-group">
+        <label>Admin Password</label>
+        <input type="password" id="admin-pass" placeholder="Enter admin password">
+      </div>
+      <div class="text-center">
+        <button class="btn btn-primary" onclick="checkAdminPass()" style="width:100%;">Access Admin Panel</button>
+      </div>
+      <div class="text-center mt-3">
+        <button class="btn btn-secondary btn-sm" onclick="showPage('page-login')">← Back to Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div id="page-admin" class="container hidden">
+    <div class="card">
+      <div class="header">
+        <h1>⚙️ Admin Panel</h1>
+        <h2>Montfort Quiz Manager</h2>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchAdminTab('questions')">📝 Questions</div>
+        <div class="tab" onclick="switchAdminTab('results')">📊 Results</div>
+      </div>
+      
+      <div id="admin-questions">
+        <div class="grid-2">
+          <div class="input-group">
+            <label>Question Number</label>
+            <input type="number" id="q-num" min="1" max="25" value="1">
+          </div>
+          <div class="input-group">
+            <label>Correct Answer (A/B/C/D)</label>
+            <select id="q-ans">
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+            </select>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Question Text</label>
+          <textarea id="q-text" placeholder="Enter question here..."></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="input-group">
+            <label>Option A</label>
+            <input type="text" id="q-optA" placeholder="Option A">
+          </div>
+          <div class="input-group">
+            <label>Option B</label>
+            <input type="text" id="q-optB" placeholder="Option B">
+          </div>
+          <div class="input-group">
+            <label>Option C</label>
+            <input type="text" id="q-optC" placeholder="Option C">
+          </div>
+          <div class="input-group">
+            <label>Option D</label>
+            <input type="text" id="q-optD" placeholder="Option D">
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:center;">
+          <button class="btn btn-success" onclick="saveQuestion()">💾 Save Question</button>
+          <button class="btn btn-warning" onclick="loadDefaultQuestions()">🔄 Load Default 25 Questions</button>
+        </div>
+        <div id="q-list" style="margin-top:25px;"></div>
+      </div>
+      
+      <div id="admin-results" class="hidden">
+        <h3 style="margin-bottom:15px; color:#2d3748;">📋 Student Results</h3>
+        <div id="results-list"></div>
+        <div style="display:flex; gap:10px; justify-content:center; margin-top:20px;">
+          <button class="btn btn-success" onclick="exportToExcel()">📥 Export to Excel</button>
+          <button class="btn btn-danger" onclick="clearResults()">🗑️ Clear All Results</button>
+        </div>
+      </div>
+      
+      <div class="text-center mt-3">
+        <button class="btn btn-secondary btn-sm" onclick="logoutAdmin()">← Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ PAGE -->
+  <div id="page-quiz" class="container hidden">
+    <div class="timer-box" id="timer">30:00</div>
+    <div class="card">
+      <div class="header">
+        <h1>📝 Online Quiz — Class X</h1>
+        <h2 id="quiz-student-info">Student Name | Class X-A</h2>
+        <div class="badge">MCQ Based — 25 Questions — 30 Minutes</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+      <div id="quiz-questions"></div>
+      <div class="text-center mt-3">
+        <button class="btn btn-primary" onclick="submitQuiz()" style="width:100%;">✅ Submit Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CERTIFICATE PAGE -->
+  <div id="page-certificate" class="container hidden">
+    <div class="card" style="padding:0; overflow:hidden;">
+      <div class="certificate">
+        <h1>Certificate of Achievement</h1>
+        <h2>Montfort Sen. Sec. School, Mandla</h2>
+        <p style="color:#718096; margin:10px 0;">Online Quiz Activity — Class X</p>
+        <p style="color:#4a5568; font-size:16px;">This is to certify that</p>
+        <div class="student-name" id="cert-name">Student Name</div>
+        <p style="color:#4a5568;">of Class <strong id="cert-class">X-A</strong> has successfully completed the Online Quiz.</p>
+        <div class="marks"><span id="cert-obtained">0</span> / <span id="cert-total">25</span></div>
+        <p style="color:#718096; font-size:18px; margin-bottom:10px;">Marks Obtained</p>
+        <div class="signatures">
+          <div class="sig">
+            <div class="line">Mr. Anurag Yadav<br>Mrs. Surabhi Chourasia</div>
+            <div class="role">IT Incharge</div>
+          </div>
+          <div class="sig">
+            <div class="line">Mrs. Evangeline Kushram</div>
+            <div class="role">Coordinator</div>
+          </div>
+          <div class="sig">
+            <div class="line">Bro. Binu Cheriyan</div>
+            <div class="role">Principal</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="text-center mt-3">
+      <button class="btn btn-primary" onclick="location.reload()">🔄 Take Another Quiz</button>
+      <button class="btn btn-success" onclick="exportSingleResult()">📥 Download Result</button>
+    </div>
+  </div>
+
+<script>
+// ===================== DATA STORE =====================
+const ADMIN_PASSWORD = "montfort2024";
+const STUDENT_PASSWORD = "123";
+const TOTAL_QUESTIONS = 25;
+const QUIZ_DURATION = 30 * 60; // 30 minutes in seconds
+
+let questions = JSON.parse(localStorage.getItem('montfort_questions')) || [];
+let results = JSON.parse(localStorage.getItem('montfort_results')) || [];
+let currentStudent = {};
+let answers = {};
+let timerInterval;
+let timeLeft = QUIZ_DURATION;
+
+// ===================== DEFAULT QUESTIONS =====================
+const defaultQuestions = [
+  { num: 1, text: "What is the chemical symbol for Gold?", A: "Au", B: "Ag", C: "Fe", D: "Cu", ans: "A" },
+  { num: 2, text: "Which planet is known as the Red Planet?", A: "Venus", B: "Mars", C: "Jupiter", D: "Saturn", ans: "B" },
+  { num: 3, text: "What is the value of π (pi) approximately?", A: "3.12", B: "3.14", C: "3.16", D: "3.18", ans: "B" },
+  { num: 4, text: "Who wrote the national anthem of India?", A: "Bankim Chandra", B: "Rabindranath Tagore", C: "Sarojini Naidu", D: "Muhammad Iqbal", ans: "B" },
+  { num: 5, text: "What is the powerhouse of the cell?", A: "Nucleus", B: "Ribosome", C: "Mitochondria", D: "Chloroplast", ans: "C" },
+  { num: 6, text: "Which gas is most abundant in Earth's atmosphere?", A: "Oxygen", B: "Carbon Dioxide", C: "Nitrogen", D: "Hydrogen", ans: "C" },
+  { num: 7, text: "What is the capital of Madhya Pradesh?", A: "Jabalpur", B: "Indore", C: "Bhopal", D: "Gwalior", ans: "C" },
+  { num: 8, text: "In which year did India gain independence?", A: "1945", B: "1946", C: "1947", D: "1948", ans: "C" },
+  { num: 9, text: "What is the formula for calculating area of a circle?", A: "2πr", B: "πr²", C: "πd", D: "2πr²", ans: "B" },
+  { num: 10, text: "Which is the longest river in India?", A: "Yamuna", B: "Narmada", C: "Godavari", D: "Ganga", ans: "D" },
+  { num: 11, text: "What does CPU stand for?", A: "Central Process Unit", B: "Central Processing Unit", C: "Computer Personal Unit", D: "Central Processor Unit", ans: "B" },
+  { num: 12, text: "Which element has the atomic number 1?", A: "Helium", B: "Oxygen", C: "Hydrogen", D: "Carbon", ans: "C" },
+  { num: 13, text: "What is the smallest prime number?", A: "0", B: "1", C: "2", D: "3", ans: "C" },
+  { num: 14, text: "Which Indian state is known as the 'Land of Five Rivers'?", A: "Punjab", B: "Haryana", C: "Uttar Pradesh", D: "Bihar", ans: "A" },
+  { num: 15, text: "What is the speed of light in vacuum?", A: "3 × 10⁸ m/s", B: "3 × 10⁶ m/s", C: "3 × 10¹⁰ m/s", D: "3 × 10⁵ m/s", ans: "A" },
+  { num: 16, text: "Who is known as the Father of the Indian Constitution?", A: "Mahatma Gandhi", B: "B.R. Ambedkar", C: "Jawaharlal Nehru", D: "Sardar Patel", ans: "B" },
+  { num: 17, text: "What is the pH value of pure water?", A: "5", B: "6", C: "7", D: "8", ans: "C" },
+  { num: 18, text: "Which is the largest organ in the human body?", A: "Heart", B: "Brain", C: "Liver", D: "Skin", ans: "D" },
+  { num: 19, text: "What is the unit of electric current?", A: "Volt", B: "Watt", C: "Ampere", D: "Ohm", ans: "C" },
+  { num: 20, text: "Which festival is known as the 'Festival of Lights'?", A: "Holi", B: "Diwali", C: "Eid", D: "Christmas", ans: "B" },
+  { num: 21, text: "What is the chemical formula of water?", A: "CO₂", B: "H₂O", C: "NaCl", D: "O₂", ans: "B" },
+  { num: 22, text: "Which is the highest mountain peak in India?", A: "K2", B: "Kanchenjunga", C: "Nanda Devi", D: "Mount Everest", ans: "B" },
+  { num: 23, text: "What does HTML stand for?", A: "Hyper Text Markup Language", B: "High Tech Modern Language", C: "Hyper Transfer Markup Language", D: "Home Tool Markup Language", ans: "A" },
+  { num: 24, text: "Which blood group is known as the universal donor?", A: "A+", B: "B+", C: "AB+", D: "O-", ans: "D" },
+  { num: 25, text: "What is the national animal of India?", A: "Lion", B: "Elephant", C: "Tiger", D: "Leopard", ans: "C" }
+];
+
+// ===================== NAVIGATION =====================
+function showPage(id) {
+  document.querySelectorAll('[id^="page-"]').forEach(el => el.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function showAdminLogin() {
+  showPage('page-admin-login');
+}
+
+// ===================== LOGIN =====================
+function handleLogin() {
+  const name = document.getElementById('login-name').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const cls = document.getElementById('login-class').value;
+  
+  if (!name) { alert("Please enter your name!"); return; }
+  if (pass !== STUDENT_PASSWORD) { alert("Invalid password! Password is: 123"); return; }
+  if (!cls) { alert("Please select your class section!"); return; }
+  if (questions.length === 0) { alert("No questions available. Please contact admin."); return; }
+  
+  currentStudent = { name, class: cls, date: new Date().toLocaleString() };
+  answers = {};
+  timeLeft = QUIZ_DURATION;
+  showPage('page-quiz');
+  document.getElementById('quiz-student-info').textContent = `${name} | Class ${cls}`;
+  renderQuiz();
+  startTimer();
+}
+
+// ===================== ADMIN =====================
+function checkAdminPass() {
+  const pass = document.getElementById('admin-pass').value;
+  if (pass === ADMIN_PASSWORD) {
+    showPage('page-admin');
+    renderQuestionList();
+    renderResultsList();
+    document.getElementById('admin-pass').value = '';
+  } else {
+    alert("Incorrect admin password!");
+  }
+}
+
+function logoutAdmin() {
+  showPage('page-login');
+}
+
+function switchAdminTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('admin-questions').classList.toggle('hidden', tab !== 'questions');
+  document.getElementById('admin-results').classList.toggle('hidden', tab !== 'results');
+  if (tab === 'results') renderResultsList();
+}
+
+function saveQuestion() {
+  const num = parseInt(document.getElementById('q-num').value);
+  const text = document.getElementById('q-text').value.trim();
+  const A = document.getElementById('q-optA').value.trim();
+  const B = document.getElementById('q-optB').value.trim();
+  const C = document.getElementById('q-optC').value.trim();
+  const D = document.getElementById('q-optD').value.trim();
+  const ans = document.getElementById('q-ans').value;
+  
+  if (!text || !A || !B || !C || !D) { alert("Please fill all fields!"); return; }
+  
+  const idx = questions.findIndex(q => q.num === num);
+  const qObj = { num, text, A, B, C, D, ans };
+  if (idx >= 0) questions[idx] = qObj;
+  else questions.push(qObj);
+  
+  questions.sort((a,b) => a.num - b.num);
+  localStorage.setItem('montfort_questions', JSON.stringify(questions));
+  alert(`Question ${num} saved successfully!`);
+  renderQuestionList();
+}
+
+function loadDefaultQuestions() {
+  if (confirm("This will replace all existing questions with 25 default questions. Continue?")) {
+    questions = JSON.parse(JSON.stringify(defaultQuestions));
+    localStorage.setItem('montfort_questions', JSON.stringify(questions));
+    renderQuestionList();
+    alert("25 default questions loaded successfully!");
+  }
+}
+
+function renderQuestionList() {
+  const div = document.getElementById('q-list');
+  if (questions.length === 0) { div.innerHTML = '<p style="text-align:center;color:#718096;">No questions added yet.</p>'; return; }
+  
+  let html = '<table class="admin-table"><tr><th>#</th><th>Question</th><th>Answer</th><th>Action</th></tr>';
+  questions.forEach(q => {
+    html += `<tr><td>${q.num}</td><td>${q.text.substring(0,50)}...</td><td><strong>${q.ans}</strong></td>
+      <td><button class="btn btn-sm btn-secondary" onclick='editQuestion(${q.num})'>Edit</button></td></tr>`;
+  });
+  html += '</table>';
+  div.innerHTML = html;
+}
+
+function editQuestion(num) {
+  const q = questions.find(x => x.num === num);
+  if (!q) return;
+  document.getElementById('q-num').value = q.num;
+  document.getElementById('q-text').value = q.text;
+  document.getElementById('q-optA').value = q.A;
+  document.getElementById('q-optB').value = q.B;
+  document.getElementById('q-optC').value = q.C;
+  document.getElementById('q-optD').value = q.D;
+  document.getElementById('q-ans').value = q.ans;
+}
+
+// ===================== QUIZ =====================
+function renderQuiz() {
+  const div = document.getElementById('quiz-questions');
+  let html = '';
+  questions.forEach((q, i) => {
+    html += `<div class="question-card">
+      <h3>Q${q.num}. ${q.text}</h3>
+      <div class="options">
+        <label class="option" onclick="selectOption(${q.num},'A')">
+          <input type="radio" name="q${q.num}" value="A" onchange="selectOption(${q.num},'A')"> <strong>A.</strong> ${q.A}
+        </label>
+        <label class="option" onclick="selectOption(${q.num},'B')">
+          <input type="radio" name="q${q.num}" value="B" onchange="selectOption(${q.num},'B')"> <strong>B.</strong> ${q.B}
+        </label>
+        <label class="option" onclick="selectOption(${q.num},'C')">
+          <input type="radio" name="q${q.num}" value="C" onchange="selectOption(${q.num},'C')"> <strong>C.</strong> ${q.C}
+        </label>
+        <label class="option" onclick="selectOption(${q.num},'D')">
+          <input type="radio" name="q${q.num}" value="D" onchange="selectOption(${q.num},'D')"> <strong>D.</strong> ${q.D}
+        </label>
+      </div>
+    </div>`;
+  });
+  div.innerHTML = html;
+}
+
+function selectOption(qnum, opt) {
+  answers[qnum] = opt;
+  const cards = document.querySelectorAll('.question-card');
+  cards.forEach(card => {
+    const h3 = card.querySelector('h3');
+    if (h3 && h3.textContent.startsWith(`Q${qnum}.`)) {
+      card.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+      const selected = card.querySelector(`input[value="${opt}"]`);
+      if (selected) selected.closest('.option').classList.add('selected');
+    }
+  });
+  const answered = Object.keys(answers).length;
+  document.getElementById('progress').style.width = (answered / questions.length * 100) + '%';
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) { clearInterval(timerInterval); submitQuiz(true); }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+  const s = (timeLeft % 60).toString().padStart(2, '0');
+  const timerEl = document.getElementById('timer');
+  timerEl.textContent = `${m}:${s}`;
+  timerEl.className = 'timer-box' + (timeLeft < 300 ? ' danger' : timeLeft < 600 ? ' warning' : '');
+}
+
+function submitQuiz(auto = false) {
+  clearInterval(timerInterval);
+  if (!auto && !confirm("Are you sure you want to submit?")) { startTimer(); return; }
+  
+  let score = 0;
+  questions.forEach(q => { if (answers[q.num] === q.ans) score++; });
+  
+  const result = { ...currentStudent, score, total: questions.length, percentage: (score/questions.length*100).toFixed(1) };
+  results.push(result);
+  localStorage.setItem('montfort_results', JSON.stringify(results));
+  
+  document.getElementById('cert-name').textContent = currentStudent.name;
+  document.getElementById('cert-class').textContent = currentStudent.class;
+  document.getElementById('cert-obtained').textContent = score;
+  document.getElementById('cert-total').textContent = questions.length;
+  
+  showPage('page-certificate');
+}
+
+// ===================== RESULTS =====================
+function renderResultsList() {
+  const div = document.getElementById('results-list');
+  if (results.length === 0) { div.innerHTML = '<p style="text-align:center;color:#718096;">No results yet.</p>'; return; }
+  
+  let html = '<table class="results-table"><tr><th>#</th><th>Name</th><th>Class</th><th>Score</th><th>Total</th><th>%</th><th>Date</th></tr>';
+  results.forEach((r, i) => {
+    html += `<tr><td>${i+1}</td><td>${r.name}</td><td>${r.class}</td><td>${r.score}</td><td>${r.total}</td><td>${r.percentage}%</td><td>${r.date}</td></tr>`;
+  });
+  html += '</table>';
+  div.innerHTML = html;
+}
+
+function clearResults() {
+  if (confirm("Are you sure you want to delete all results?")) {
+    results = [];
+    localStorage.setItem('montfort_results', JSON.stringify(results));
+    renderResultsList();
+  }
+}
+
+// ===================== EXCEL EXPORT =====================
+function exportToExcel() {
+  if (results.length === 0) { alert("No results to export!"); return; }
+  const data = results.map((r, i) => ({
+    "S.No": i + 1,
+    "Student Name": r.name,
+    "Class": r.class,
+    "Score Obtained": r.score,
+    "Total Marks": r.total,
+    "Percentage": r.percentage + "%",
+    "Date & Time": r.date
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Quiz Results");
+  XLSX.writeFile(wb, `Montfort_Quiz_Results_${new Date().toISOString().split('T')[0]}.xlsx`);
+}
+
+function exportSingleResult() {
+  const last = results[results.length - 1];
+  if (!last) return;
+  const data = [{
+    "Student Name": last.name,
+    "Class": last.class,
+    "Score Obtained": last.score,
+    "Total Marks": last.total,
+    "Percentage": last.percentage + "%",
+    "Date & Time": last.date
+  }];
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Result");
+  XLSX.writeFile(wb, `${last.name.replace(/\s+/g,'_')}_Quiz_Result.xlsx`);
+}
+
+// ===================== INIT =====================
+if (questions.length === 0) {
+  questions = JSON.parse(JSON.stringify(defaultQuestions));
+  localStorage.setItem('montfort_questions', JSON.stringify(questions));
+}
+</script>
+</body>
+</html>
